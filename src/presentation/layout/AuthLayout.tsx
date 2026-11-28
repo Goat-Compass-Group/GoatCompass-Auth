@@ -1,6 +1,6 @@
 import { ArrowLeft, CircleCheck } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
-import { Logo, LogoMark } from '@/presentation/components/Logo';
+import { Logo, LogoBadge } from '@/presentation/components/Logo';
 import { CLIENT_HOME } from '@/presentation/navigation';
 
 const HIGHLIGHTS = [
@@ -13,13 +13,11 @@ const HIGHLIGHTS = [
 export function AuthLayout() {
   return (
     <div className="flex min-h-screen">
-      <aside className="relative hidden w-[44%] flex-col justify-between overflow-hidden bg-gradient-to-br from-primary-strong via-primary-strong to-primary p-12 text-white lg:flex">
-        <LogoMark className="pointer-events-none absolute -bottom-24 -right-24 h-96 w-96 opacity-10" />
-        <a href={CLIENT_HOME} className="flex items-center gap-2 text-xl font-bold" aria-label="GoatCompass – trang chủ">
-          <LogoMark className="h-10 w-10" />
-          GoatCompass
+      <aside className="relative hidden w-[44%] flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-primary-strong via-primary-strong to-primary p-12 text-white lg:flex">
+        <a href={CLIENT_HOME} aria-label="GoatCompass – trang chủ" className="mt-4">
+          <LogoBadge className="h-64 w-auto drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)] xl:h-72" />
         </a>
-        <div className="relative">
+        <div className="relative max-w-md">
           <h2 className="max-w-md text-3xl font-bold leading-tight">
             Biết mình thiếu gì, <span className="text-gold">học gì trong 4&nbsp;tuần</span>
           </h2>
@@ -32,7 +30,7 @@ export function AuthLayout() {
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/60">© {new Date().getFullYear()} GoatCompass · Trợ lý nghề nghiệp AI</p>
+        <p className="relative self-start text-sm text-white/60">© {new Date().getFullYear()} GoatCompass · Trợ lý nghề nghiệp AI</p>
       </aside>
 
       <div className="flex flex-1 flex-col bg-white">
