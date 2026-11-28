@@ -1,13 +1,26 @@
 import type { ReactNode } from 'react';
 
-/** Khung form của các trang đăng nhập, đăng ký, nhập OTP, quên mật khẩu. */
-export function AuthCard({ title, subtitle, children, footer }: { title: string; subtitle?: ReactNode; children: ReactNode; footer?: ReactNode }) {
+/**
+ * Thẻ của trang đăng nhập/đăng ký (GOAT-DESIGN.md "auth-card"): tiêu đề heading-xl in hoa màu primary, phụ đề,
+ * nội dung, chân thẻ có đường kẻ. `loading` hiện thanh 3px chạy ngang đỉnh thẻ.
+ */
+export function AuthCard({ title, subtitle, children, footer, loading = false, wide = false }: {
+  title: string;
+  subtitle?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  loading?: boolean;
+  wide?: boolean;
+}) {
   return (
-    <div className="w-full max-w-md">
-      <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-      {subtitle && <p className="mt-1.5 text-sm text-slate-600">{subtitle}</p>}
-      <div className="mt-6">{children}</div>
-      {footer && <div className="mt-6 text-center text-sm text-slate-600">{footer}</div>}
-    </div>
+    <section className={`auth-card ${wide ? 'auth-card--wide' : ''}`} aria-busy={loading}>
+      {loading && <span className="auth-card__loading" aria-hidden="true" />}
+      <header className="mb-8">
+        <h1 className="auth-card__title">{title}</h1>
+        {subtitle && <p className="auth-card__subtitle">{subtitle}</p>}
+      </header>
+      {children}
+      {footer && <div className="auth-card__footer">{footer}</div>}
+    </section>
   );
 }

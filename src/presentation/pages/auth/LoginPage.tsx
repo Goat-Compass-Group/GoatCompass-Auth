@@ -1,4 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { accountInactiveInfo, errorMessage, useCurrentUser, useLogin } from '@/application/auth';
@@ -27,30 +27,19 @@ export function LoginPage() {
 
   // Đã đăng nhập sẵn (cookie còn hạn): quay về app chính luôn
   useEffect(() => {
-    if (me.data) {
-      leaveTo(target);
-    }
+    if (me.data) leaveTo(target);
   }, [me.data, target]);
 
-  if (me.isPending || me.data || login.isSuccess) {
-    return (
-      <div role="status" className="flex items-center gap-2 py-24 text-slate-500">
-        <LoaderCircle className="h-5 w-5 animate-spin text-primary" aria-hidden="true" />
-        {me.isPending ? 'Đang tải…' : 'Đang chuyển hướng…'}
-      </div>
-    );
-  }
+  const leaving = !!me.data || login.isSuccess;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const next = {
-      identifier: identifier.trim() ? undefined : 'Nhập tên đăng nhập hoặc email',
-      password: password ? undefined : 'Nhập mật khẩu',
+      identifier: identifier.trim() ? undefined : 'Bắt buộc',
+      password: password ? undefined : 'Bắt buộc',
     };
     setErrors(next);
-    if (next.identifier || next.password) {
-      return;
-    }
+    if (next.identifier || next.password) return;
     login.mutate(
       { identifier: identifier.trim(), password },
       {
@@ -72,45 +61,51 @@ export function LoginPage() {
   return (
     <AuthCard
       title="Đăng nhập"
-      subtitle="Chào mừng trở lại GoatCompass."
+      subtitle="Tiếp tục hành trình nghề nghiệp của bạn"
+      loading={login.isPending || me.isPending || leaving}
       footer={
         <>
           Chưa có tài khoản?{' '}
-          <Link to={withRedirect('/register', redirect)} className="font-semibold text-primary hover:underline">
-            Đăng ký
+          <Link to={withRedirect('/register', redirect)} className="auth-link">
+            Đăng ký ngay
           </Link>
         </>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="grid gap-5">
         {state.notice && !login.isError && <FormAlert tone="success">{state.notice}</FormAlert>}
         {showError && <FormAlert tone="error">{errorMessage(login.error)}</FormAlert>}
         <TextField
-          label="Tên đăng nhập hoặc email"
+          size="lg"
+          icon={<UserRound />}
+          label="Tên đăng nhập / Email"
           name="username"
+          placeholder="Tên đăng nhập hoặc email"
           autoComplete="username"
           autoFocus={!state.identifier}
           value={identifier}
           error={errors.identifier}
           onChange={(e) => setIdentifier(e.target.value)}
         />
-        <div>
-          <PasswordField
-            label="Mật khẩu"
-            name="password"
-            autoComplete="current-password"
-            autoFocus={!!state.identifier}
-            value={password}
-            error={errors.password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <div className="mt-2 text-right">
-            <Link to={withRedirect('/forgot-password', redirect)} className="text-sm font-medium text-primary hover:underline">
-              Quên mật khẩu?
-            </Link>
-          </div>
+        <PasswordField
+          size="lg"
+          label="Mật khẩu"
+          name="password"
+          placeholder="••••••••"
+          autoComplete="current-password"
+          autoFocus={!!state.identifier}
+          value={password}
+          error={errors.password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <div className="-mt-1 flex justify-end">
+          <Link to={withRedirect('/forgot-password', redirect)} className="auth-quiet-link">
+            Quên mật khẩu?
+          </Link>
         </div>
-        <SubmitButton loading={login.isPending}>Đăng nhập</SubmitButton>
+        <SubmitButton size="lg" loading={login.isPending || leaving} loadingLabel={leaving ? 'Đang chuyển hướng…' : 'Đang đăng nhập…'}>
+          Đăng nhập
+        </SubmitButton>
       </form>
     </AuthCard>
   );

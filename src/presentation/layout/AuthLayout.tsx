@@ -1,51 +1,49 @@
-import { ArrowLeft, CircleCheck } from 'lucide-react';
-import { Outlet } from 'react-router-dom';
-import { Logo, LogoBadge } from '@/presentation/components/Logo';
+import { useEffect, useRef } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { LogoMark } from '@/presentation/components/Logo';
 import { CLIENT_HOME } from '@/presentation/navigation';
+import { hideBootSplash } from '@/presentation/motion/boot-splash';
+import { CompassCursor } from '@/presentation/motion/CompassCursor';
+import { ParticleBackdrop } from '@/presentation/motion/ParticleBackdrop';
+import { useGoatMotion } from '@/presentation/motion/goat-motion';
+import { ThemeToggle } from '@/presentation/theme/ThemeToggle';
+import './auth-layout.css';
 
-const HIGHLIGHTS = [
-  'Biết mình thiếu kỹ năng gì so với tin tuyển dụng',
-  'Lộ trình học 4 tuần từ nguồn đã chọn lọc',
-  'Nhu cầu kỹ năng trên thị trường theo từng ngành',
-];
-
-/** Bố cục app auth: cột thương hiệu bên trái (màn hình lớn), form bên phải. */
+/**
+ * Khung app đăng nhập (GOAT-DESIGN.md §7 "Access shell"): một cột căn giữa tối đa 720px trên nền canvas, logo phía
+ * trên thẻ. Khung tự cuộn nên cuộn mượt gắn vào nó; nền sóng hạt + cầu hạt 3D nằm dưới nội dung.
+ */
 export function AuthLayout() {
-  return (
-    <div className="flex min-h-screen">
-      <aside className="relative hidden w-[44%] flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-primary-strong via-primary-strong to-primary p-12 text-white lg:flex">
-        <a href={CLIENT_HOME} aria-label="GoatCompass – trang chủ" className="mt-4">
-          <LogoBadge className="h-64 w-auto drop-shadow-[0_12px_32px_rgba(0,0,0,0.45)] xl:h-72" />
-        </a>
-        <div className="relative max-w-md">
-          <h2 className="max-w-md text-3xl font-bold leading-tight">
-            Biết mình thiếu gì, <span className="text-gold">học gì trong 4&nbsp;tuần</span>
-          </h2>
-          <ul className="mt-8 space-y-3 text-white/85">
-            {HIGHLIGHTS.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="relative self-start text-sm text-white/60">© {new Date().getFullYear()} GoatCompass · Trợ lý nghề nghiệp AI</p>
-      </aside>
+  const shell = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  useGoatMotion(shell, shell);
 
-      <div className="flex flex-1 flex-col bg-white">
-        <header className="flex items-center justify-between px-4 py-4 sm:px-8">
-          <a href={CLIENT_HOME} className="lg:invisible" aria-label="GoatCompass – trang chủ">
-            <Logo />
+  useEffect(() => {
+    hideBootSplash();
+  }, []);
+
+  return (
+    <>
+      <div ref={shell} className="auth-shell">
+        <div className="auth-shell__content">
+          <a href={CLIENT_HOME} className="auth-lockup" aria-label="GoatCompass – về trang chủ">
+            <LogoMark className="h-14 w-auto sm:h-20" />
+            <span className="auth-lockup__word">
+              Goat<span>Compass</span>
+            </span>
           </a>
-          <a href={CLIENT_HOME} className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Về trang chủ
-          </a>
-        </header>
-        <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-4 sm:items-center sm:px-8">
-          <Outlet />
-        </main>
+          <main id="main" className="w-full min-w-0">
+            <div key={pathname} className="goat-page">
+              <Outlet />
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+
+      <ParticleBackdrop variant="wave" className="auth-backdrop-wave" />
+      <ParticleBackdrop variant="sphere" className="auth-backdrop-sphere" />
+      <ThemeToggle className="auth-theme-toggle" />
+      <CompassCursor />
+    </>
   );
 }

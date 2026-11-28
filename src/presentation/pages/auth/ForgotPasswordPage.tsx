@@ -1,16 +1,10 @@
+import { Mail } from 'lucide-react';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  EMAIL_PATTERN,
-  errorMessage,
-  isStrongPassword,
-  PASSWORD_RULES,
-  useForgotPassword,
-  type ResetPasswordInput,
-} from '@/application/auth';
+import { EMAIL_PATTERN, errorMessage, isStrongPassword, useForgotPassword, type ResetPasswordInput } from '@/application/auth';
 import { AuthCard } from '@/presentation/components/AuthCard';
+import { FormAlert, PasswordField, PasswordStrength, SubmitButton, TextField } from '@/presentation/components/form/FormControls';
 import { withRedirect } from '@/presentation/navigation';
-import { FormAlert, PasswordChecklist, PasswordField, SubmitButton, TextField } from '@/presentation/components/form/FormControls';
 
 type Errors = Partial<Record<keyof ResetPasswordInput, string>>;
 
@@ -29,13 +23,11 @@ export function ForgotPasswordPage() {
     event.preventDefault();
     const next: Errors = {
       email: EMAIL_PATTERN.test(form.email.trim()) ? undefined : 'Email không hợp lệ',
-      password: isStrongPassword(form.password) ? undefined : 'Mật khẩu chưa đủ mạnh',
-      confirmPassword: form.confirmPassword === form.password ? undefined : 'Mật khẩu xác nhận không khớp',
+      password: isStrongPassword(form.password) ? undefined : 'Chưa đủ mạnh',
+      confirmPassword: form.confirmPassword === form.password ? undefined : 'Không khớp',
     };
     setErrors(next);
-    if (Object.values(next).some(Boolean)) {
-      return;
-    }
+    if (Object.values(next).some(Boolean)) return;
     const email = form.email.trim();
     forgot.mutate(
       { ...form, email },
@@ -51,34 +43,26 @@ export function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Quên mật khẩu"
-      subtitle="Đặt mật khẩu mới, sau đó nhập mã xác thực gửi tới email để hoàn tất."
+      subtitle="Đặt mật khẩu mới, rồi nhập mã xác thực gửi tới email để hoàn tất."
+      loading={forgot.isPending}
       footer={
-        <Link to={withRedirect('/login', redirect)} className="font-semibold text-primary hover:underline">
+        <Link to={withRedirect('/login', redirect)} className="auth-link">
           Quay lại đăng nhập
         </Link>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="grid gap-5">
         {forgot.isError && <FormAlert tone="error">{errorMessage(forgot.error)}</FormAlert>}
-        <TextField label="Email" name="email" type="email" autoComplete="email" inputMode="email" autoFocus value={form.email} error={errors.email} onChange={set('email')} />
-        <PasswordField
-          label="Mật khẩu mới"
-          name="password"
-          autoComplete="new-password"
-          value={form.password}
-          error={errors.password}
-          hint={<PasswordChecklist password={form.password} rules={PASSWORD_RULES} />}
-          onChange={set('password')}
-        />
-        <PasswordField
-          label="Nhập lại mật khẩu mới"
-          name="confirmPassword"
-          autoComplete="new-password"
-          value={form.confirmPassword}
-          error={errors.confirmPassword}
-          onChange={set('confirmPassword')}
-        />
-        <SubmitButton loading={forgot.isPending}>Gửi mã xác thực</SubmitButton>
+        <TextField size="lg" icon={<Mail />} label="Email" name="email" type="email" inputMode="email" placeholder="ban@email.com"
+          autoComplete="email" autoFocus value={form.email} error={errors.email} onChange={set('email')} />
+        <PasswordField size="lg" label="Mật khẩu mới" name="password" placeholder="••••••••" autoComplete="new-password"
+          value={form.password} error={errors.password} onChange={set('password')} />
+        <PasswordField size="lg" label="Nhập lại mật khẩu mới" name="confirmPassword" placeholder="••••••••" autoComplete="new-password"
+          value={form.confirmPassword} error={errors.confirmPassword} onChange={set('confirmPassword')} />
+        {form.password && <PasswordStrength password={form.password} />}
+        <SubmitButton size="lg" loading={forgot.isPending} loadingLabel="Đang gửi mã…">
+          Gửi mã xác thực
+        </SubmitButton>
       </form>
     </AuthCard>
   );

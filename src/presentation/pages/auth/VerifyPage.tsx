@@ -1,15 +1,11 @@
+import { MailCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  errorMessage,
-  OTP_LENGTH,
-  RESEND_COOLDOWN_SECONDS,
-  useResendCode,
-  useVerifyCode,
-} from '@/application/auth';
+import { errorMessage, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, useResendCode, useVerifyCode } from '@/application/auth';
 import { AuthCard } from '@/presentation/components/AuthCard';
-import { withRedirect } from '@/presentation/navigation';
+import { OtpInput } from '@/presentation/components/OtpInput';
 import { FormAlert, SubmitButton } from '@/presentation/components/form/FormControls';
+import { withRedirect } from '@/presentation/navigation';
 
 interface VerifyState {
   /** false: backend không gửi thêm mã (đã gửi quá nhiều lần), dùng mã nhận trước đó. */
@@ -17,7 +13,7 @@ interface VerifyState {
   fromLogin?: boolean;
 }
 
-/** Nhập mã OTP 6 số gửi qua email: kích hoạt tài khoản (purpose mặc định) hoặc xác nhận đặt lại mật khẩu (purpose=reset). */
+/** Nhập mã OTP 6 số gửi qua email: kích hoạt tài khoản (mặc định) hoặc xác nhận đặt lại mật khẩu (purpose=reset). */
 export function VerifyPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -34,9 +30,7 @@ export function VerifyPage() {
   const [cooldown, setCooldown] = useState(state.codeSent === false ? 0 : RESEND_COOLDOWN_SECONDS);
 
   useEffect(() => {
-    if (cooldown <= 0) {
-      return;
-    }
+    if (cooldown <= 0) return;
     const timer = window.setTimeout(() => setCooldown((s) => s - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [cooldown]);
@@ -44,7 +38,7 @@ export function VerifyPage() {
   if (!email) {
     return (
       <AuthCard title="Thiếu thông tin" subtitle="Không xác định được email cần xác thực.">
-        <Link to={withRedirect('/login', redirect)} className="font-semibold text-primary hover:underline">
+        <Link to={withRedirect('/login', redirect)} className="btn btn-primary btn-lg">
           Về trang đăng nhập
         </Link>
       </AuthCard>
@@ -54,7 +48,7 @@ export function VerifyPage() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (code.length !== OTP_LENGTH) {
-      setCodeError(`Mã xác thực gồm ${OTP_LENGTH} chữ số`);
+      setCodeError(`Nhập đủ ${OTP_LENGTH} chữ số`);
       return;
     }
     setCodeError(null);
@@ -75,71 +69,52 @@ export function VerifyPage() {
     );
   };
 
-  const resendCode = () => {
-    resend.mutate(email, { onSuccess: () => setCooldown(RESEND_COOLDOWN_SECONDS) });
-  };
-
   return (
     <AuthCard
-      title={isReset ? 'Xác nhận đặt lại mật khẩu' : 'Xác thực email'}
+      title={isReset ? 'Xác nhận mật khẩu' : 'Xác thực email'}
       subtitle={
         <>
-          Nhập mã {OTP_LENGTH} số đã gửi tới <strong className="text-slate-800">{email}</strong>.
+          Nhập mã {OTP_LENGTH} số đã gửi tới <strong className="text-ink">{email}</strong>.
           {isReset && ' Mật khẩu mới chỉ có hiệu lực sau khi nhập đúng mã.'}
         </>
       }
+      loading={verify.isPending || resend.isPending}
       footer={
-        <Link to={withRedirect('/login', redirect)} className="font-semibold text-primary hover:underline">
+        <Link to={withRedirect('/login', redirect)} className="auth-link">
           Quay lại đăng nhập
         </Link>
       }
     >
-      <form onSubmit={submit} noValidate className="space-y-4">
-        {state.fromLogin && <FormAlert tone="info">Tài khoản của bạn chưa được kích hoạt.</FormAlert>}
-        {state.codeSent === false && (
-          <FormAlert tone="info">Bạn đã yêu cầu mã nhiều lần. Hãy dùng mã trong email gần nhất.</FormAlert>
-        )}
+      <form onSubmit={submit} noValidate className="grid gap-5">
+        {state.fromLogin && <FormAlert tone="info">Tài khoản của bạn chưa được kích hoạt. Mã xác thực đã được gửi tới email.</FormAlert>}
+        {state.codeSent === false && <FormAlert tone="info">Bạn đã yêu cầu mã nhiều lần. Hãy dùng mã trong email gần nhất.</FormAlert>}
         {verify.isError && <FormAlert tone="error">{errorMessage(verify.error)}</FormAlert>}
         {resend.isError && <FormAlert tone="error">{errorMessage(resend.error)}</FormAlert>}
         {resend.isSuccess && !verify.isError && <FormAlert tone="success">Đã gửi mã mới, vui lòng kiểm tra email.</FormAlert>}
 
-        <div>
-          <label htmlFor="otp" className="mb-1.5 block text-sm font-medium text-slate-700">
-            Mã xác thực
-          </label>
-          <input
-            id="otp"
-            name="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            autoFocus
-            maxLength={OTP_LENGTH}
-            value={code}
-            aria-invalid={!!codeError}
-            aria-describedby={codeError ? 'otp-error' : undefined}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-            className={`block w-full rounded-lg border bg-white px-3 py-3 text-center font-mono text-2xl tracking-[0.5em] text-slate-900 shadow-sm focus:outline-none focus:ring-2 ${
-              codeError ? 'border-red-400 focus:ring-red-200' : 'border-slate-300 focus:border-primary focus:ring-primary/30'
-            }`}
-          />
-          {codeError && (
-            <p id="otp-error" className="mt-1.5 text-sm text-red-600">
-              {codeError}
-            </p>
-          )}
+        <div className="field">
+          <div className="field__head">
+            <span className="t-label flex items-center gap-2">
+              <MailCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Mã xác thực
+            </span>
+            {codeError && <span id="otp-error" role="alert" className="field__error">{codeError}</span>}
+          </div>
+          <OtpInput value={code} onChange={setCode} length={OTP_LENGTH} invalid={!!codeError} describedBy={codeError ? 'otp-error' : undefined} />
         </div>
 
-        <SubmitButton loading={verify.isPending}>Xác nhận</SubmitButton>
+        <SubmitButton size="lg" loading={verify.isPending} loadingLabel="Đang xác thực…">
+          Xác nhận
+        </SubmitButton>
 
-        <p className="text-center text-sm text-slate-600">
+        <p className="m-0 text-center text-[14px] font-bold text-body">
           Không nhận được mã?{' '}
           <button
             type="button"
-            onClick={resendCode}
+            onClick={() => resend.mutate(email, { onSuccess: () => setCooldown(RESEND_COOLDOWN_SECONDS) })}
             disabled={cooldown > 0 || resend.isPending}
-            className="font-semibold text-primary hover:underline disabled:cursor-not-allowed disabled:text-slate-400 disabled:no-underline"
+            className="cursor-pointer border-0 bg-transparent p-0 font-extrabold text-primary hover:underline disabled:cursor-not-allowed disabled:text-body disabled:no-underline"
           >
-            {cooldown > 0 ? `Gửi lại sau ${cooldown}s` : 'Gửi lại mã'}
+            {cooldown > 0 ? <span className="tabular-nums">Gửi lại sau {cooldown}s</span> : 'Gửi lại mã'}
           </button>
         </p>
       </form>

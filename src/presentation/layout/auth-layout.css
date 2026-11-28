@@ -1,0 +1,231 @@
+/* Khung app đăng nhập (GOAT-DESIGN.md §7 "Access shell", §8 FX: nền 3D sóng + cầu hạt). */
+
+.auth-shell {
+  position: relative;
+  z-index: 10;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 16px 12px;
+  background:
+    radial-gradient(60vmax 40vmax at 85% 10%, color-mix(in srgb, var(--primary-light) 90%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at 0% 100%, color-mix(in srgb, var(--primary-light) 70%, transparent), transparent 70%);
+}
+
+@media (min-width: 640px) {
+  .auth-shell { padding: 24px 32px; }
+}
+
+.auth-shell__content {
+  display: flex;
+  width: 100%;
+  min-height: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-block: 40px 24px;
+}
+
+@media (min-width: 640px) {
+  .auth-shell__content { gap: 24px; }
+}
+
+/* Logo phía trên thẻ: huy hiệu + "GOATCOMPASS" giãn chữ, "COMPASS" màu primary (như "GOATSPORTS"). */
+.auth-lockup {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  user-select: none;
+}
+
+.auth-lockup img {
+  transition: scale 500ms var(--ease-standard);
+}
+
+.auth-lockup:hover img {
+  scale: 1.05;
+}
+
+.auth-lockup__word {
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.auth-lockup__word span {
+  color: var(--primary);
+  font-weight: 900;
+}
+
+@media (min-width: 640px) {
+  .auth-lockup__word { letter-spacing: .2em; }
+}
+
+/* Thẻ: bo 24, nền trắng 80%, viền mảnh, shadow-md; dưới 640px thẻ phẳng (không viền, không bóng). */
+.auth-card {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(16px);
+}
+
+.auth-card--wide {
+  max-width: 720px;
+}
+
+@media (max-width: 639px) {
+  .auth-card {
+    padding: 8px;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Thanh 3px chạy ngang đỉnh thẻ khi đang gửi. */
+.auth-card__loading {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary-fill), var(--focus-ring), var(--primary-fill));
+  background-size: 200% 100%;
+  animation: auth-loading-sweep 1.5s linear infinite;
+}
+
+@keyframes auth-loading-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: 0 0; }
+}
+
+.auth-card__title {
+  margin: 0;
+  color: var(--primary);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.auth-card__subtitle {
+  margin: 8px 0 0;
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.auth-card__footer {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-link {
+  color: var(--primary);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-link:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+.auth-quiet-link {
+  color: var(--body);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-quiet-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Ô OTP: 6 ô 52px, chữ số lớn; ô đang nhập không đổi viền (đúng quy tắc focus), có con trỏ primary. */
+.otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .otp { gap: 12px; }
+}
+
+.otp input {
+  width: 100%;
+  height: 60px;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  outline: none;
+  background: var(--surface);
+  color: var(--ink);
+  caret-color: var(--primary);
+  font: inherit;
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+
+.otp input:hover { border-color: var(--border-strong); }
+.otp input:not(:placeholder-shown) { border-color: var(--primary); background: var(--primary-light); color: var(--primary-strong); }
+.otp[aria-invalid='true'] input { border-color: var(--danger); }
+
+/* Nền 3D cố định theo màn hình, nằm dưới nội dung. */
+.auth-backdrop-wave,
+.auth-backdrop-sphere {
+  position: fixed;
+  z-index: 1;
+}
+
+.auth-backdrop-wave {
+  inset: auto 0 0;
+  height: 55vh;
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
+.auth-backdrop-sphere {
+  top: 50%;
+  right: -12vw;
+  display: none;
+  width: min(52vw, 720px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+@media (min-width: 1100px) {
+  .auth-backdrop-sphere { display: block; }
+}
+
+.auth-theme-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 20;
+}
