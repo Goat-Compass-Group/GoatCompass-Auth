@@ -2,7 +2,7 @@ import { MailCheck } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { errorMessage, OTP_LENGTH, RESEND_COOLDOWN_SECONDS, useResendCode, useVerifyCode } from '@/application/auth';
-import { AuthCard } from '@/presentation/components/AuthCard';
+import { AuthCard, SignupStepper } from '@/presentation/components/AuthCard';
 import { OtpInput } from '@/presentation/components/OtpInput';
 import { FormAlert, SubmitButton } from '@/presentation/components/form/FormControls';
 import { withRedirect } from '@/presentation/navigation';
@@ -38,7 +38,7 @@ export function VerifyPage() {
   if (!email) {
     return (
       <AuthCard title="Thiếu thông tin" subtitle="Không xác định được email cần xác thực.">
-        <Link to={withRedirect('/login', redirect)} className="btn btn-primary btn-lg">
+        <Link to={withRedirect('/login', redirect)} className="btn btn-primary btn-lg btn-block">
           Về trang đăng nhập
         </Link>
       </AuthCard>
@@ -71,7 +71,8 @@ export function VerifyPage() {
 
   return (
     <AuthCard
-      title={isReset ? 'Xác nhận mật khẩu' : 'Xác thực email'}
+      stepper={isReset ? undefined : <SignupStepper current={1} />}
+      title={isReset ? 'Xác nhận mật khẩu mới' : 'Kiểm tra email của bạn'}
       subtitle={
         <>
           Nhập mã {OTP_LENGTH} số đã gửi tới <strong className="text-ink">{email}</strong>.
@@ -94,7 +95,7 @@ export function VerifyPage() {
 
         <div className="field">
           <div className="field__head">
-            <span className="t-label flex items-center gap-2">
+            <span className="field__label flex items-center gap-2">
               <MailCheck className="h-4 w-4 text-primary" aria-hidden="true" /> Mã xác thực
             </span>
             {codeError && <span id="otp-error" role="alert" className="field__error">{codeError}</span>}
@@ -102,7 +103,7 @@ export function VerifyPage() {
           <OtpInput value={code} onChange={setCode} length={OTP_LENGTH} invalid={!!codeError} describedBy={codeError ? 'otp-error' : undefined} />
         </div>
 
-        <SubmitButton size="lg" loading={verify.isPending} loadingLabel="Đang xác thực…">
+        <SubmitButton size="lg" block loading={verify.isPending} loadingLabel="Đang xác thực…">
           Xác nhận
         </SubmitButton>
 

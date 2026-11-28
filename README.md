@@ -1,7 +1,7 @@
 # GoatCompass Auth
 
 App riêng cho đăng nhập, đăng ký, xác thực OTP và quên mật khẩu, tách khỏi app chính `goatcompass-client`
-(giống `goat-sports-auth` của GoatSports).
+(cùng mô hình tách app với `goat-sports-auth` của GoatSports).
 
 React 19 + TypeScript (Vite 8), Tailwind CSS 4, React Router 7, TanStack Query 5, lucide-react, jsencrypt.
 
@@ -47,4 +47,5 @@ File `.env` (không commit), mẫu ở `.env.example`.
 ## Cấu trúc
 
 Bốn tầng như `goatcompass-client` (domain / application / infrastructure / presentation, `app/` là composition root).
-`src/presentation/navigation.ts` xử lý `?redirect`.
+`src/presentation/navigation.ts` xử lý `?redirect`. Giao diện theo `docs/COMPASS-DESIGN.md`: hai cột (form + bảng hành trình),
+đăng ký có thanh bước Tạo tài khoản → Xác thực email → Bắt đầu.

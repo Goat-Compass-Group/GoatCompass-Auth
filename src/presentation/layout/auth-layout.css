@@ -1,231 +1,113 @@
-/* Khung app đăng nhập (GOAT-DESIGN.md §7 "Access shell", §8 FX: nền 3D sóng + cầu hạt). */
+/* Khung app đăng nhập (docs/COMPASS-DESIGN.md §7). */
 
-.auth-shell {
-  position: relative;
-  z-index: 10;
-  height: 100dvh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 16px 12px;
-  background:
-    radial-gradient(60vmax 40vmax at 85% 10%, color-mix(in srgb, var(--primary-light) 90%, transparent), transparent 70%),
-    radial-gradient(50vmax 40vmax at 0% 100%, color-mix(in srgb, var(--primary-light) 70%, transparent), transparent 70%);
+.auth {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--paper);
 }
 
-@media (min-width: 640px) {
-  .auth-shell { padding: 24px 32px; }
+@media (min-width: 1024px) {
+  .auth { grid-template-columns: minmax(0, 1fr) minmax(400px, 44%); }
 }
 
-.auth-shell__content {
+.auth__main { display: flex; min-width: 0; flex-direction: column; }
+
+.auth__top {
   display: flex;
-  width: 100%;
-  min-height: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px var(--page-gutter);
+}
+
+.auth__content {
+  display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding-block: 40px 24px;
+  padding: 24px var(--page-gutter) 40px;
 }
 
-@media (min-width: 640px) {
-  .auth-shell__content { gap: 24px; }
-}
+.auth__foot { padding: 16px var(--page-gutter) 24px; color: var(--body); font-size: 13px; text-align: center; }
 
-/* Logo phía trên thẻ: huy hiệu + "GOATCOMPASS" giãn chữ, "COMPASS" màu primary (như "GOATSPORTS"). */
-.auth-lockup {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  color: var(--ink);
-  text-decoration: none;
-  user-select: none;
-}
-
-.auth-lockup img {
-  transition: scale 500ms var(--ease-standard);
-}
-
-.auth-lockup:hover img {
-  scale: 1.05;
-}
-
-.auth-lockup__word {
-  font-size: clamp(22px, 4vw, 30px);
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-
-.auth-lockup__word span {
-  color: var(--primary);
-  font-weight: 900;
-}
-
-@media (min-width: 640px) {
-  .auth-lockup__word { letter-spacing: .2em; }
-}
-
-/* Thẻ: bo 24, nền trắng 80%, viền mảnh, shadow-md; dưới 640px thẻ phẳng (không viền, không bóng). */
-.auth-card {
-  position: relative;
-  width: 100%;
-  max-width: 620px;
-  margin-inline: auto;
+.auth__story {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  display: none;
+  height: 100dvh;
+  flex-direction: column;
   overflow: hidden;
-  padding: 24px;
-  border: 1px solid var(--hairline);
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--surface) 80%, transparent);
-  box-shadow: var(--shadow-md);
-  backdrop-filter: blur(16px);
+  padding: 56px clamp(32px, 4vw, 64px);
+  background: var(--night);
+  color: #fff;
 }
 
-.auth-card--wide {
-  max-width: 720px;
+@media (min-width: 1024px) {
+  .auth__story { display: flex; justify-content: center; }
 }
 
-@media (max-width: 639px) {
-  .auth-card {
-    padding: 8px;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-}
+/* Khối form */
+.auth-panel { position: relative; width: 100%; max-width: 460px; margin-inline: auto; }
+.auth-panel--wide { max-width: 560px; }
 
-/* Thanh 3px chạy ngang đỉnh thẻ khi đang gửi. */
-.auth-card__loading {
-  position: absolute;
+.auth-panel__loading {
+  position: fixed;
   inset: 0 0 auto;
+  z-index: 50;
   height: 3px;
-  background: linear-gradient(90deg, var(--primary-fill), var(--focus-ring), var(--primary-fill));
+  background: linear-gradient(90deg, transparent, var(--primary-fill), var(--north), transparent);
   background-size: 200% 100%;
-  animation: auth-loading-sweep 1.5s linear infinite;
+  animation: c-shimmer 1.2s linear infinite;
 }
 
-@keyframes auth-loading-sweep {
-  from { background-position: 200% 0; }
-  to { background-position: 0 0; }
-}
-
-.auth-card__title {
-  margin: 0;
-  color: var(--primary);
-  font-size: 28px;
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -.035em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.auth-card__subtitle {
-  margin: 8px 0 0;
+.auth-panel__foot {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
   color: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.auth-card__footer {
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--hairline);
-  color: var(--body);
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 15px;
   text-align: center;
 }
 
-.auth-link {
-  color: var(--primary);
-  font-weight: 800;
-  text-decoration: none;
-}
+.auth-link { color: var(--primary); font-weight: 600; text-decoration: none; }
+.auth-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.auth-link:hover {
-  color: var(--primary-hover);
-  text-decoration: underline;
-}
+/* Thanh bước đăng ký */
+.stepper { display: flex; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+.stepper li { display: grid; flex: 1; gap: 8px; color: var(--body); font-size: 13px; font-weight: 600; }
+.stepper li::before { content: ''; height: 4px; border-radius: 9999px; background: var(--surface-strong); }
+.stepper li[data-state='done']::before { background: var(--primary-fill); }
+.stepper li[data-state='current'] { color: var(--ink); font-weight: 700; }
+.stepper li[data-state='current']::before { background: var(--primary-fill); }
 
-.auth-quiet-link {
-  color: var(--body);
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.auth-quiet-link:hover {
-  color: var(--primary);
-  text-decoration: underline;
-}
-
-/* Ô OTP: 6 ô 52px, chữ số lớn; ô đang nhập không đổi viền (đúng quy tắc focus), có con trỏ primary. */
-.otp {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
-}
+/* Ô OTP */
+.otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 
 @media (min-width: 640px) {
-  .otp { gap: 12px; }
+  .otp { gap: 10px; }
 }
 
 .otp input {
   width: 100%;
-  height: 60px;
+  height: 58px;
   padding: 0;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--line);
   border-radius: 12px;
   outline: none;
   background: var(--surface);
   color: var(--ink);
   caret-color: var(--primary);
   font: inherit;
-  font-size: 26px;
-  font-weight: 900;
+  font-size: 24px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+  transition: border-color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease);
 }
 
-.otp input:hover { border-color: var(--border-strong); }
-.otp input:not(:placeholder-shown) { border-color: var(--primary); background: var(--primary-light); color: var(--primary-strong); }
+.otp input:hover { border-color: var(--line-strong); }
+.otp input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 16%, transparent); }
+.otp input:not(:placeholder-shown) { border-color: var(--primary); }
 .otp[aria-invalid='true'] input { border-color: var(--danger); }
-
-/* Nền 3D cố định theo màn hình, nằm dưới nội dung. */
-.auth-backdrop-wave,
-.auth-backdrop-sphere {
-  position: fixed;
-  z-index: 1;
-}
-
-.auth-backdrop-wave {
-  inset: auto 0 0;
-  height: 55vh;
-  mask-image: linear-gradient(to bottom, transparent, #000 45%);
-}
-
-.auth-backdrop-sphere {
-  top: 50%;
-  right: -12vw;
-  display: none;
-  width: min(52vw, 720px);
-  aspect-ratio: 1;
-  translate: 0 -50%;
-}
-
-@media (min-width: 1100px) {
-  .auth-backdrop-sphere { display: block; }
-}
-
-.auth-theme-toggle {
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 20;
-}

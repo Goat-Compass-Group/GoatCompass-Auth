@@ -42,7 +42,7 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthCard
-      title="Quên mật khẩu"
+      title="Đặt lại mật khẩu"
       subtitle="Đặt mật khẩu mới, rồi nhập mã xác thực gửi tới email để hoàn tất."
       loading={forgot.isPending}
       footer={
@@ -60,7 +60,7 @@ export function ForgotPasswordPage() {
         <PasswordField size="lg" label="Nhập lại mật khẩu mới" name="confirmPassword" placeholder="••••••••" autoComplete="new-password"
           value={form.confirmPassword} error={errors.confirmPassword} onChange={set('confirmPassword')} />
         {form.password && <PasswordStrength password={form.password} />}
-        <SubmitButton size="lg" loading={forgot.isPending} loadingLabel="Đang gửi mã…">
+        <SubmitButton size="lg" block loading={forgot.isPending} loadingLabel="Đang gửi mã…">
           Gửi mã xác thực
         </SubmitButton>
       </form>

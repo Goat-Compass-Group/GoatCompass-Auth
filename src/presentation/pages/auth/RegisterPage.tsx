@@ -9,7 +9,7 @@ import {
   useRegister,
   type RegisterInput,
 } from '@/application/auth';
-import { AuthCard } from '@/presentation/components/AuthCard';
+import { AuthCard, SignupStepper } from '@/presentation/components/AuthCard';
 import { FormAlert, PasswordField, PasswordStrength, SubmitButton, TextField } from '@/presentation/components/form/FormControls';
 import { withRedirect } from '@/presentation/navigation';
 
@@ -51,8 +51,9 @@ export function RegisterPage() {
   return (
     <AuthCard
       wide
+      stepper={<SignupStepper current={0} />}
       title="Tạo tài khoản"
-      subtitle="Lưu hồ sơ kỹ năng và lộ trình học của bạn. Mã xác thực sẽ được gửi tới email."
+      subtitle="Miễn phí. Lưu hồ sơ kỹ năng và lộ trình học của bạn."
       loading={register.isPending}
       footer={
         <>
@@ -80,7 +81,7 @@ export function RegisterPage() {
             value={form.confirmPassword} error={errors.confirmPassword} onChange={set('confirmPassword')} />
         </div>
         <PasswordStrength password={form.password} />
-        <SubmitButton size="lg" loading={register.isPending} loadingLabel="Đang tạo tài khoản…">
+        <SubmitButton size="lg" block loading={register.isPending} loadingLabel="Đang tạo tài khoản…">
           Đăng ký
         </SubmitButton>
       </form>

@@ -60,8 +60,8 @@ export function LoginPage() {
 
   return (
     <AuthCard
-      title="Đăng nhập"
-      subtitle="Tiếp tục hành trình nghề nghiệp của bạn"
+      title="Chào mừng trở lại"
+      subtitle="Đăng nhập để tiếp tục hành trình nghề nghiệp của bạn."
       loading={login.isPending || me.isPending || leaving}
       footer={
         <>
@@ -78,7 +78,7 @@ export function LoginPage() {
         <TextField
           size="lg"
           icon={<UserRound />}
-          label="Tên đăng nhập / Email"
+          label="Tên đăng nhập hoặc email"
           name="username"
           placeholder="Tên đăng nhập hoặc email"
           autoComplete="username"
@@ -97,13 +97,13 @@ export function LoginPage() {
           value={password}
           error={errors.password}
           onChange={(e) => setPassword(e.target.value)}
+          labelAside={
+            <Link to={withRedirect('/forgot-password', redirect)} className="auth-link text-[14px]">
+              Quên mật khẩu?
+            </Link>
+          }
         />
-        <div className="-mt-1 flex justify-end">
-          <Link to={withRedirect('/forgot-password', redirect)} className="auth-quiet-link">
-            Quên mật khẩu?
-          </Link>
-        </div>
-        <SubmitButton size="lg" loading={login.isPending || leaving} loadingLabel={leaving ? 'Đang chuyển hướng…' : 'Đang đăng nhập…'}>
+        <SubmitButton size="lg" block loading={login.isPending || leaving} loadingLabel={leaving ? 'Đang chuyển hướng…' : 'Đang đăng nhập…'}>
           Đăng nhập
         </SubmitButton>
       </form>
